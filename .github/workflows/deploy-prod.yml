@@ -1,0 +1,25 @@
+name: Prod Deploy on Release Publish
+
+on:
+  release:
+    types: [released]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-prod:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download release artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          mkdir -p artifacts
+          gh release download "$TAG" -R "${{ github.repository }}" -D artifacts
+
+      - name: Deploy to prod (simulated)
+        run: |
+          echo "=== DEPLOY PROD (${{ github.event.release.tag_name }}) ==="
+          cat artifacts/artifact.txt
