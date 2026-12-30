@@ -1,15 +1,18 @@
-name: Prod Deploy on Release Publish
+name: Deploy Pilot or Prod
 
 on:
   release:
-    types: [released]
+    types: [published, prereleased]
 
 permissions:
   contents: read
 
 jobs:
-  deploy-prod:
+  deploy-pilot:
+    name: Deploy to Pilot
+    if: ${{ !github.event.release.draft && github.event.release.prerelease }}
     runs-on: ubuntu-latest
+    environment: pilot
     steps:
       - name: Download release artifact
         env:
@@ -19,7 +22,26 @@ jobs:
           mkdir -p artifacts
           gh release download "$TAG" -R "${{ github.repository }}" -D artifacts
 
-      - name: Deploy to prod (simulated)
+      - name: Deploy to Pilot (simulated)
+        run: |
+          echo "=== DEPLOY PILOT (${{ github.event.release.tag_name }}) ==="
+          cat artifacts/artifact.txt
+
+  deploy-prod:
+    name: Deploy to Prod
+    if: ${{ !github.event.release.draft && !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    environment: prod
+    steps:
+      - name: Download release artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          mkdir -p artifacts
+          gh release download "$TAG" -R "${{ github.repository }}" -D artifacts
+
+      - name: Deploy to Prod (simulated)
         run: |
           echo "=== DEPLOY PROD (${{ github.event.release.tag_name }}) ==="
           cat artifacts/artifact.txt
