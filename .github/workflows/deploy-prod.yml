@@ -2,8 +2,8 @@ name: Deploy Pilot or Prod
 
 on:
   release:
-    types: [prereleased]
-
+    types: [published, edited]
+    
 permissions:
   contents: read
 
